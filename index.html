@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Emoji Messenger</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+</head>
+<body class="font-body antialiased">
+    <div class="relative min-h-screen w-full">
+        <div class="absolute top-4 right-4 z-20">
+            <button id="theme-toggle" class="theme-toggle-btn">
+                <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path>
+                    <path d="M12 20v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path>
+                    <path d="m17.66 17.66 1.41 1.41"></path>
+                    <path d="M2 12h2"></path>
+                    <path d="M20 12h2"></path>
+                    <path d="m6.34 17.66-1.41 1.41"></path>
+                    <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                </svg>
+                <span class="sr-only">Toggle theme</span>
+            </button>
+        </div>
+        
+        <div id="floating-emojis" class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0" aria-hidden="true"></div>
+        
+        <main class="relative z-10 flex min-h-screen w-full flex-col items-center justify-center p-4 font-body">
+            <div class="w-full max-w-2xl mx-auto space-y-8">
+                <header class="text-center">
+                    <h1 class="text-5xl md:text-6xl font-bold tracking-tight text-foreground font-headline main-heading-glow">
+                        Secret Emoji Messenger
+                    </h1>
+                    <p class="text-muted-foreground mt-2 text-lg">
+                        Turn your messages into a secret emoji code.
+                    </p>
+                </header>
+
+                <div id="emoji-cipher" class="emoji-cipher-card">
+                    <div class="tabs-container">
+                        <div class="tabs-list">
+                            <button class="tab-trigger active" data-tab="encode">
+                                <svg class="mr-2 h-4 w-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 4V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1Z"></path>
+                                    <path d="M10 20H6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1Z"></path>
+                                    <path d="M15 20h4a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1Z"></path>
+                                    <path d="M10 4H6a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1Z"></path>
+                                </svg>
+                                Encode
+                            </button>
+                            <button class="tab-trigger" data-tab="decode">
+                                <svg class="mr-2 h-4 w-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 12l2 2 4-4"></path>
+                                    <path d="M21 12c-1 0-2-1-2-2s1-2 2-2 2 1 2 2-1 2-2 2z"></path>
+                                    <path d="M3 12c1 0 2-1 2-2s-1-2-2-2-2 1-2 2 1 2 2 2z"></path>
+                                    <path d="M12 3c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z"></path>
+                                    <path d="M12 21c0 1-1 2-2 2s-2-1-2-2 1-2 2-2 2 1 2 2z"></path>
+                                </svg>
+                                Decode
+                            </button>
+                        </div>
+                        
+                        <div class="tab-content active" id="encode-tab">
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="encode-input" class="text-lg font-semibold">Your secret message</label>
+                                    <textarea
+                                        id="encode-input"
+                                        placeholder="Write your secret message here..."
+                                        class="mt-2 min-h-[120px] text-base"
+                                    ></textarea>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button id="encode-btn" class="btn btn-primary w-full text-lg py-6 transition-all transform hover:scale-105">
+                                        <svg class="mr-2 h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M15 4V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1Z"></path>
+                                            <path d="M10 20H6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1Z"></path>
+                                            <path d="M15 20h4a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1Z"></path>
+                                            <path d="M10 4H6a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1Z"></path>
+                                        </svg>
+                                        Encode Message
+                                    </button>
+                                    <button id="clear-encode-btn" class="btn btn-outline text-lg py-6 transition-all transform hover:scale-105">
+                                        <svg class="mr-2 h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                        Clear
+                                    </button>
+                                </div>
+                                <div id="unsupported-chars-alert" class="alert alert-destructive hidden" style="display: none !important;">
+                                    <svg class="h-4 w-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                                        <path d="M12 9v4"></path>
+                                        <path d="M12 17h.01"></path>
+                                    </svg>
+                                    <div>
+                                        <h5 class="font-medium">Unsupported Characters</h5>
+                                        <div class="text-sm opacity-90" id="unsupported-chars-text"></div>
+                                    </div>
+                                </div>
+                                <div id="encoded-result" class="space-y-2 hidden">
+                                    <label class="text-lg font-semibold">Emoji Cipher</label>
+                                    <div class="relative rounded-lg border bg-muted p-4 min-h-[120px] text-2xl break-words" id="encoded-text-display">
+                                        <button
+                                            class="copy-btn"
+                                            onclick="copyToClipboard('encoded')"
+                                            title="Copy to clipboard"
+                                        >
+                                            <svg class="h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                            </svg>
+                                            <span class="copy-text">Copy</span>
+                                        </button>
+                                    </div>
+                                    <button id="copy-encoded-btn" class="btn btn-primary w-full text-lg py-6 transition-all transform hover:scale-105" onclick="copyToClipboard('encoded')">
+                                        <svg class="mr-2 h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                        </svg>
+                                        Copy Emoji Cipher
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tab-content" id="decode-tab">
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="decode-input" class="text-lg font-semibold">Your emoji cipher</label>
+                                    <textarea
+                                        id="decode-input"
+                                        placeholder="Paste emoji cipher here..."
+                                        class="mt-2 min-h-[120px] text-2xl"
+                                    ></textarea>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button id="decode-btn" class="btn btn-primary w-full text-lg py-6 transition-all transform hover:scale-105">
+                                        <svg class="mr-2 h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M9 12l2 2 4-4"></path>
+                                            <path d="M21 12c-1 0-2-1-2-2s1-2 2-2 2 1 2 2-1 2-2 2z"></path>
+                                            <path d="M3 12c1 0 2-1 2-2s-1-2-2-2-2 1-2 2 1 2 2 2z"></path>
+                                            <path d="M12 3c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z"></path>
+                                            <path d="M12 21c0 1-1 2-2 2s-2-1-2-2 1-2 2-2 2 1 2 2z"></path>
+                                        </svg>
+                                        Decode Cipher
+                                    </button>
+                                    <button id="clear-decode-btn" class="btn btn-outline text-lg py-6 transition-all transform hover:scale-105">
+                                        <svg class="mr-2 h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                        Clear
+                                    </button>
+                                </div>
+                                <div id="invalid-emojis-alert" class="alert alert-destructive hidden" style="display: none !important;">
+                                    <svg class="h-4 w-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                                        <path d="M12 9v4"></path>
+                                        <path d="M12 17h.01"></path>
+                                    </svg>
+                                    <div>
+                                        <h5 class="font-medium">Invalid Emojis</h5>
+                                        <div class="text-sm opacity-90" id="invalid-emojis-text"></div>
+                                    </div>
+                                </div>
+                                <div id="decoded-result" class="space-y-2 hidden">
+                                    <label class="text-lg font-semibold">Decoded Message</label>
+                                    <div class="relative rounded-lg border bg-muted p-4 min-h-[120px] text-base break-words" id="decoded-text-display">
+                                        <button
+                                            class="copy-btn"
+                                            onclick="copyToClipboard('decoded')"
+                                            title="Copy to clipboard"
+                                        >
+                                            <svg class="h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                            </svg>
+                                            <span class="copy-text">Copy</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="relative z-10 text-center p-4 text-muted-foreground">
+            <p id="footer-message">Made with ❤️ for secret fun.</p>
+        </footer>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden">
+        <div class="toast-content">
+            <div class="toast-title font-medium">Title</div>
+            <div class="toast-description text-sm text-muted-foreground">Description</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
